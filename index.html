@@ -34,8 +34,8 @@
 
   <canvas id="field" aria-hidden="true"></canvas>
 
-  <!-- "Maggiori informazioni": side panel that grows out of a dot -->
-  <aside class="more" id="more" role="dialog" aria-modal="false" aria-labelledby="more-title" aria-hidden="true" tabindex="-1">
+  <!-- Side pages: each sits one screen to the right of its slide (camera pan) -->
+  <aside class="more" id="more" data-theme="paper" role="dialog" aria-modal="false" aria-labelledby="more-title" aria-hidden="true" tabindex="-1">
     <div class="more-inner">
       <p class="eyebrow">Maggiori informazioni</p>
       <h2 class="more-title" id="more-title">Lorem ipsum dolor sit amet, consectetur.</h2>
@@ -48,6 +48,44 @@
       </ul>
       <p>Maecenas faucibus mollis interdum. Nullam quis risus eget urna mollis ornare vel eu leo. Aenean lacinia bibendum nulla sed consectetur. Curabitur blandit tempus porttitor.</p>
       <p>Etiam porta sem malesuada magna mollis euismod. Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Praesent commodo cursus magna, vel scelerisque nisl consectetur et.</p>
+    </div>
+  </aside>
+  <aside class="more t-blue" id="contatti" data-theme="blue" role="dialog" aria-modal="false" aria-labelledby="contatti-title" aria-hidden="true" tabindex="-1">
+    <div class="more-inner contact">
+      <div class="contact-intro">
+        <p class="eyebrow">Scrivici</p>
+        <h2 class="more-title" id="contatti-title">Parliamone.</h2>
+        <p class="more-lead">Hai una domanda su Billy o ti serve aiuto? Lasciaci un messaggio e ti ricontattiamo.</p>
+        <ul class="contact-direct">
+          <li><span>Telefono</span><a href="tel:+3907441906322">0744 190 6322</a></li>
+          <li><span>Informazioni</span><a href="mailto:info@scontrinosenzacassa.it">info@scontrinosenzacassa.it</a></li>
+          <li><span>Assistenza</span><a href="mailto:assistenza@scontrinosenzacassa.it">assistenza@scontrinosenzacassa.it</a></li>
+        </ul>
+      </div>
+      <form class="contact-form" action="#" method="post" novalidate data-endpoint="">
+        <div class="hp" aria-hidden="true"><label>Lascia vuoto questo campo <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <fieldset class="topic">
+          <legend>Di cosa hai bisogno?</legend>
+          <label class="pill"><input type="radio" name="reparto" value="Informazioni" checked><span>Informazioni</span></label>
+          <label class="pill"><input type="radio" name="reparto" value="Assistenza"><span>Assistenza</span></label>
+        </fieldset>
+        <div class="field-row">
+          <label class="field"><span class="field-label">Nome</span><input type="text" name="nome" autocomplete="name" required><em class="field-error">Inserisci il tuo nome</em></label>
+          <label class="field"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" required><em class="field-error">Inserisci un indirizzo email valido</em></label>
+        </div>
+        <label class="field"><span class="field-label">Messaggio</span><textarea name="messaggio" rows="4" required></textarea><em class="field-error">Scrivi il tuo messaggio</em></label>
+        <label class="field check"><input type="checkbox" name="privacy" required><span>Ho letto e accetto la <a href="https://www.scontrinosenzacassa.it/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a></span><em class="field-error">Serve il consenso per inviare il messaggio</em></label>
+        <div class="form-foot">
+          <button type="submit" class="btn btn-ink">Invia messaggio</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="form-done" tabindex="-1">
+          <span class="form-done-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <p class="form-done-title">Grazie, messaggio inviato!</p>
+          <p>Ti risponderemo al più presto all'indirizzo che hai indicato.</p>
+          <button type="button" class="btn btn-ghost form-again">Scrivi un altro messaggio</button>
+        </div>
+      </form>
     </div>
   </aside>
   <button type="button" class="more-dot" aria-label="Torna indietro" tabindex="-1">
@@ -71,7 +109,7 @@
           <p class="lead r">Emetti documenti commerciali da smartphone, tablet, PC e Mac. Senza registratore di cassa, senza pensieri.</p>
           <div class="cta-row r">
             <a href="#inizia" class="btn btn-solid">Provalo gratis</a>
-            <button type="button" class="btn btn-ghost more-btn" aria-expanded="false" aria-controls="more">Maggiori informazioni</button>
+            <button type="button" class="btn btn-ghost more-btn" data-more="more" aria-expanded="false" aria-controls="more">Maggiori informazioni</button>
           </div>
           <p class="note r">7 giorni gratis, senza impegno</p>
           <div class="scroll-hint" aria-hidden="true"><span class="hint-dot"></span>Scorri ed entra nel punto</div>
@@ -292,12 +330,16 @@
           <p class="lead r" data-at=".05">7 giorni gratis, senza impegno. Ti servono solo le credenziali Fisconline.</p>
           <div class="cta-row r" data-at=".1">
             <a href="https://www.billyscontrino.it/" class="btn btn-ink">Provalo gratis</a>
-            <a href="mailto:info@scontrinosenzacassa.it" class="btn btn-ghost">Scrivici</a>
+            <button type="button" class="btn btn-ghost more-btn" data-more="contatti" aria-expanded="false" aria-controls="contatti">Scrivici</button>
           </div>
           <footer class="foot r" data-at=".2">
             <p><strong>Sender SRL</strong> · Via Erbosa 15 A/B, 52100 Arezzo (AR) · P.I. 02399210513</p>
             <p>Assistenza <a href="tel:+3907441906322">0744 190 6322</a> · <a href="mailto:assistenza@scontrinosenzacassa.it">assistenza@scontrinosenzacassa.it</a></p>
-            <p><a href="#">Termini e condizioni</a> · <a href="#">Privacy policy</a> · <a href="#">Cookie policy</a></p>
+            <p><a href="https://www.scontrinosenzacassa.it/termini-e-condizioni/" target="_blank" rel="noopener">Termini e condizioni</a> · <a href="https://www.scontrinosenzacassa.it/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://www.scontrinosenzacassa.it/cookie-policy/" target="_blank" rel="noopener">Cookie policy</a></p>
+            <div class="iso">
+              <a href="https://www.scontrinosenzacassa.it/wp-content/uploads/Certificate-IT339913-SENDER-S.R.L-ISO27001.pdf" target="_blank" rel="noopener" title="Certificato ISO 27001 (PDF)"><img src="https://www.scontrinosenzacassa.it/wp-content/uploads/ISO_27001.png" width="250" height="90" alt="Certificazione ISO 27001 — Bureau Veritas" loading="lazy"></a>
+              <a href="https://www.scontrinosenzacassa.it/wp-content/uploads/Certificate-IT341010-SENDER-S.R.L-9001.pdf" target="_blank" rel="noopener" title="Certificato ISO 9001 (PDF)"><img src="https://www.scontrinosenzacassa.it/wp-content/uploads/ISO_9001.png" width="250" height="90" alt="Certificazione ISO 9001 — Bureau Veritas" loading="lazy"></a>
+            </div>
           </footer>
         </div>
       </div>

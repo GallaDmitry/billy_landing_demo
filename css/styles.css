@@ -161,27 +161,30 @@ html:not(.deep) .topbar { position: absolute; }
   position: fixed; inset: 0; z-index: 15;
   display: flex; align-items: center; justify-content: center;
   padding: calc(var(--header) + 16px) var(--gutter) 32px;
-  background: var(--paper); color: var(--ink);
-  box-shadow: -3px 0 0 var(--paper); /* hides the sub-pixel seam with the stage */
+  background: var(--bg, var(--paper)); color: var(--fg, var(--ink));
+  box-shadow: -3px 0 0 var(--bg, var(--paper)); /* hides the sub-pixel seam with the stage */
   pointer-events: none; visibility: hidden;
   translate: 100vw 0;
   transition: translate var(--more-t) var(--more-ease), visibility 0s var(--more-t);
 }
-html.more-open .more { visibility: visible; translate: 0 0; transition: translate var(--more-t) var(--more-ease), visibility 0s; }
+.more.is-open { visibility: visible; translate: 0 0; transition: translate var(--more-t) var(--more-ease), visibility 0s; }
 .more-inner {
   position: relative; width: 100%; max-width: 760px;
   max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
   padding: calc(var(--dot) + 26px) 4px 8px;
   scrollbar-width: thin;
+  /* content scrolling up dissolves before it reaches the back arrow */
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--dot) + 2px), #000 calc(var(--dot) + 24px));
+          mask-image: linear-gradient(to bottom, transparent calc(var(--dot) + 2px), #000 calc(var(--dot) + 24px));
 }
-html.more-open .more-inner { pointer-events: auto; }
+.more.is-open .more-inner { pointer-events: auto; }
 .more .eyebrow { margin-bottom: 14px; }
 .more-title {
   font-size: clamp(2rem, 1.2rem + 3vw, 4rem); font-weight: 900; line-height: .98; letter-spacing: -.04em;
   text-wrap: balance;
 }
 .more-lead { font-size: var(--lead); line-height: 1.5; margin-top: 22px; font-weight: 600; }
-.more p:not(.eyebrow):not(.more-lead) { margin-top: 16px; line-height: 1.6; color: var(--muted); }
+.more-inner > p:not(.eyebrow):not(.more-lead) { margin-top: 16px; line-height: 1.6; color: var(--muted); }
 .more-list { margin-top: 22px; display: grid; gap: 10px; }
 .more-list li { display: flex; gap: 12px; align-items: center; font-weight: 700; padding: 14px 16px; border-radius: 14px; background: var(--white); border: 1px solid var(--line); }
 .more-list li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); flex: none; }
@@ -216,6 +219,76 @@ html.more-open .chapters, html.more-open .scroll-hint, html.more-open .hud { opa
 .more-dot:hover { background-color: var(--blue); border-color: var(--blue); }
 .more-dot:not(.round):hover { background-color: transparent; border-color: var(--ink); }
 .more-dot:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.more-dot[data-theme="blue"].round:hover { background-color: var(--white); border-color: var(--white); color: var(--ink); }
+.more-dot[data-theme="blue"]:focus-visible { outline-color: var(--white); }
+
+/* ---------- "Scrivici": contact page ---------- */
+.more-inner.contact {
+  max-width: 1080px;
+  display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 72px); align-items: start;
+}
+.contact .more-lead { color: var(--fg); }
+.contact-direct { margin-top: 28px; display: grid; gap: 14px; }
+.contact-direct li { display: grid; gap: 2px; }
+.contact-direct span { font: 600 .68rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.contact-direct a { font-weight: 800; font-size: 1.05rem; text-decoration: none; border-bottom: 2px solid transparent; justify-self: start; word-break: break-all; }
+.contact-direct a:hover { border-color: currentColor; }
+
+.contact-form {
+  position: relative; display: grid; gap: 16px;
+  background: var(--paper); color: var(--ink);
+  border-radius: 28px; padding: clamp(20px, 3vw, 34px);
+  box-shadow: 0 30px 60px -30px rgba(11,11,11,.45);
+}
+.contact-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.topic { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.topic legend { width: 100%; padding: 0; margin-bottom: 10px; font: 600 .7rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(11,11,11,.6); }
+.pill { position: relative; cursor: pointer; }
+.pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pill span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 2px solid rgba(11,11,11,.16); font-weight: 700; transition: background-color .25s, border-color .25s, color .25s; }
+.pill span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .25; transition: opacity .25s, background-color .25s; }
+.pill input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pill input:checked + span::before { opacity: 1; background: var(--blue); }
+.pill input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { display: grid; gap: 6px; }
+.field-label { font: 600 .7rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(11,11,11,.6); }
+.field input[type=text], .field input[type=email], .field textarea {
+  width: 100%; font: 600 1rem/1.4 var(--font); color: var(--ink);
+  background: #fff; border: 2px solid rgba(11,11,11,.12); border-radius: 14px; padding: 13px 14px;
+  transition: border-color .2s, box-shadow .2s; -webkit-appearance: none; appearance: none;
+}
+.field textarea { resize: vertical; min-height: 116px; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(6,147,210,.18); }
+.field-error { display: none; font-style: normal; font-size: .8rem; font-weight: 700; color: #c4302b; }
+.field.invalid .field-error { display: block; }
+.field.invalid input, .field.invalid textarea { border-color: #c4302b; }
+.field.check { grid-template-columns: auto 1fr; align-items: start; column-gap: 12px; font-size: .9rem; line-height: 1.45; }
+.field.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.field.check a { font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; }
+.field.check .field-error { grid-column: 2; }
+.form-foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+.form-foot .btn[disabled] { opacity: .5; cursor: progress; }
+.form-status { font-size: .88rem; font-weight: 700; }
+.form-status[data-kind="error"] { color: #c4302b; }
+
+.form-done { display: none; text-align: center; padding: 28px 8px; }
+.form-done:focus { outline: none; }
+.contact-form.sent > :not(.form-done) { display: none; }
+.contact-form.sent .form-done { display: grid; justify-items: center; gap: 10px; animation: done-in .6s cubic-bezier(.2,.7,.2,1); }
+.form-done-mark { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; }
+.form-done-mark svg { width: 30px; height: 30px; }
+.form-done-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -.02em; }
+.form-done p:not(.form-done-title) { color: rgba(11,11,11,.62); }
+.form-done .btn { margin-top: 10px; }
+@keyframes done-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* ISO certificates in the footer */
+.iso { display: flex; justify-content: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.iso a { border: 0; display: block; border-radius: 10px; overflow: hidden; transition: transform .25s; }
+.iso a:hover { transform: translateY(-2px); }
+.iso img { display: block; height: 46px; width: auto; }
 
 /* ---------- chapter nav + hud ---------- */
 .chapters {
@@ -509,6 +582,11 @@ body[data-theme="ink"]   .hud { color: var(--paper); }
   .top-link { display: none; }
   .more { align-items: flex-start; padding-top: calc(var(--header) + 12px); padding-bottom: 16px; }
   :root { --dot: 46px; }
+  .more-inner.contact { grid-template-columns: 1fr; gap: 22px; }
+  .contact-direct { margin-top: 18px; gap: 10px; }
+  .contact-form { border-radius: 22px; padding: 18px; }
+  .field-row { grid-template-columns: 1fr; }
+  .iso img { height: 38px; }
   .brand { width: 70px; }
 
   /* chapters become a bottom rail */

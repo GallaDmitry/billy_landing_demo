@@ -2,27 +2,28 @@
  * Scroll-driven zoom into a dot. Each scene hides a portal (a dot);
  * scrolling flies the camera into it and the next scene grows from inside.
  */
-/* "Maggiori informazioni": a camera pan. The info page sits one screen to the
- * right of the hero on the same canvas; opening pans the camera right (stage
- * and page slide left together). Meanwhile the button turns into a round back
- * arrow and travels to the page's top-left corner. The arrow pans back. */
+/* Side pages ("Maggiori informazioni", "Scrivici"): a camera pan. Each page sits
+ * one screen to the right of its slide on the same canvas; opening pans the
+ * camera right (stage and page slide left together). Meanwhile the trigger
+ * button turns into a round back arrow and travels to the page's top-left
+ * corner. The arrow pans back. Triggers: <button data-more="page-id">. */
 window.BillyMore = (() => {
   const root = document.documentElement;
-  const btn = document.querySelector('.more-btn');
-  const page = document.getElementById('more');
-  const inner = page && page.querySelector('.more-inner');
   const dot = document.querySelector('.more-dot');
+  const dotLabel = dot && dot.querySelector('.more-dot-label');
   const stage = document.querySelector('.stage');
-  if (!btn || !page || !inner || !dot) return { isOpen: () => false, close: (cb) => cb && cb() };
+  const triggers = [...document.querySelectorAll('[data-more]')];
+  if (!dot || !triggers.length) return { isOpen: () => false, close: (cb) => cb && cb() };
 
   const T = () => (parseFloat(getComputedStyle(root).getPropertyValue('--more-t')) || 1) * 1000;
   const D = () => parseFloat(getComputedStyle(root).getPropertyValue('--dot')) || 52;
   let state = 'closed'; // closed | opening | open | closing
+  let btn = null, page = null, inner = null; // the active pair
   let timers = [];
   const later = (ms, f) => timers.push(setTimeout(f, ms));
   const place = (x, y, w, h) => Object.assign(dot.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
 
-  // where the arrow sits: the info page's top-left corner (measured at rest)
+  // where the arrow sits: the page's top-left corner (measured at rest)
   function corner() {
     page.style.transition = 'none'; page.style.translate = 'none';
     const r = inner.getBoundingClientRect();
@@ -31,13 +32,19 @@ window.BillyMore = (() => {
     return { x: r.left + 4, y: r.top + 4, d };
   }
 
-  function open() {
+  function open(trigger) {
     if (state !== 'closed') return;
+    const p = document.getElementById(trigger.dataset.more);
+    const i = p && p.querySelector('.more-inner');
+    if (!p || !i) return;
     timers.forEach(clearTimeout); timers = [];
     state = 'opening';
+    btn = trigger; page = p; inner = i;
     inner.scrollTop = 0;
     const r = btn.getBoundingClientRect();
     const c = corner();
+    if (dotLabel) dotLabel.textContent = btn.textContent.trim();
+    dot.dataset.theme = page.dataset.theme || 'paper';
     dot.classList.remove('round');
     dot.style.transition = 'none';
     place(r.left, r.top, r.width, r.height);
@@ -46,8 +53,9 @@ window.BillyMore = (() => {
     dot.style.transition = '';
     btn.classList.add('is-hidden');
     btn.setAttribute('aria-expanded', 'true');
-    // everything moves together: page in, hero out, button -> arrow -> corner
+    // everything moves together: camera pans right, button -> arrow -> corner
     root.classList.add('more-open');
+    page.classList.add('is-open');
     page.setAttribute('aria-hidden', 'false');
     dot.classList.add('round');
     place(c.x, c.y, c.d, c.d);
@@ -60,25 +68,28 @@ window.BillyMore = (() => {
     timers.forEach(clearTimeout); timers = [];
     state = 'closing';
     dot.tabIndex = -1;
+    if (page.contains(document.activeElement)) document.activeElement.blur();
     // The stage is still panned left at this moment; aim the arrow at where the
     // button will be once the camera is back (rect minus the current pan).
     const r = btn.getBoundingClientRect();
     const tr = stage ? getComputedStyle(stage).translate : 'none';
     const [tx = 0, ty = 0] = !tr || tr === 'none' ? [] : tr.split(/\s+/).map(parseFloat);
     root.classList.remove('more-open');
+    page.classList.remove('is-open');
     page.setAttribute('aria-hidden', 'true');
     dot.classList.remove('round');
     place(r.left - tx, r.top - ty, r.width, r.height);
+    const b = btn;
     later(T(), () => {
       dot.classList.remove('show');
-      btn.classList.remove('is-hidden');
-      btn.setAttribute('aria-expanded', 'false');
+      b.classList.remove('is-hidden');
+      b.setAttribute('aria-expanded', 'false');
       state = 'closed';
-      if (done) done(); else btn.focus({ preventScroll: true });
+      if (done) done(); else b.focus({ preventScroll: true });
     });
   }
 
-  btn.addEventListener('click', open);
+  triggers.forEach((t) => t.addEventListener('click', () => open(t)));
   dot.addEventListener('click', () => close());
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && state !== 'closed') close(); });
   addEventListener('resize', () => {
@@ -91,6 +102,60 @@ window.BillyMore = (() => {
   });
 
   return { isOpen: () => state !== 'closed', close };
+})();
+
+/* Contact form ("Scrivici"). Posts to form[data-endpoint] when one is set;
+ * without an endpoint (the demo) it validates and shows the thank-you state
+ * without sending anything. */
+(() => {
+  const form = document.querySelector('.contact-form');
+  if (!form) return;
+  const status = form.querySelector('.form-status');
+  const submit = form.querySelector('[type=submit]');
+  const say = (msg, kind) => { status.textContent = msg; status.dataset.kind = kind || ''; };
+
+  form.addEventListener('input', (e) => {
+    const f = e.target.closest('.field');
+    if (f && e.target.checkValidity()) f.classList.remove('invalid');
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (form.elements.website && form.elements.website.value) return; // honeypot
+    let first = null;
+    form.querySelectorAll('input, textarea').forEach((el) => {
+      const f = el.closest('.field');
+      if (!f) return;
+      const ok = el.checkValidity();
+      f.classList.toggle('invalid', !ok);
+      if (!ok && !first) first = el;
+    });
+    if (first) { say('Controlla i campi evidenziati.', 'error'); first.focus(); return; }
+
+    submit.disabled = true; say('Invio in corso…');
+    try {
+      const url = form.dataset.endpoint;
+      if (url) {
+        const res = await fetch(url, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(res.status);
+      } else {
+        await new Promise((r) => setTimeout(r, 700)); // demo: nothing is sent
+      }
+      form.classList.add('sent');
+      say('');
+      form.querySelector('.form-done').focus();
+    } catch (err) {
+      say('Invio non riuscito. Riprova o scrivici a info@scontrinosenzacassa.it.', 'error');
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  form.querySelector('.form-again').addEventListener('click', () => {
+    form.reset();
+    form.classList.remove('sent');
+    form.querySelector('input[name=nome]').focus();
+  });
 })();
 
 (() => {
