@@ -32,6 +32,19 @@
     <div class="progress"><span class="progress-bar"></span></div>
   </div>
 
+  <!-- legal bar: company name + P.IVA always visible (art. 35 DPR 633/72) -->
+  <footer class="legal-bar" aria-label="Dati legali">
+    <a href="#inizia" class="lb-company" title="Dati societari">© Sender S.r.l.</a>
+    <span class="lb-sep" aria-hidden="true">·</span>
+    <span>P.IVA 02399210513</span>
+    <span class="lb-sep" aria-hidden="true">·</span>
+    <a href="https://www.scontrinosenzacassa.it/privacy-policy/" target="_blank" rel="noopener">Privacy</a>
+    <span class="lb-sep" aria-hidden="true">·</span>
+    <a href="https://www.scontrinosenzacassa.it/cookie-policy/" target="_blank" rel="noopener">Cookie</a>
+    <span class="lb-sep lb-wide" aria-hidden="true">·</span>
+    <a href="https://www.scontrinosenzacassa.it/termini-e-condizioni/" target="_blank" rel="noopener" class="lb-wide">Termini</a>
+  </footer>
+
   <canvas id="field" aria-hidden="true"></canvas>
 
   <!-- Side pages: each sits one screen to the right of its slide (camera pan) -->
@@ -74,7 +87,8 @@
           <label class="field"><span class="field-label">Email</span><input type="email" name="email" autocomplete="email" required><em class="field-error">Inserisci un indirizzo email valido</em></label>
         </div>
         <label class="field"><span class="field-label">Messaggio</span><textarea name="messaggio" rows="4" required></textarea><em class="field-error">Scrivi il tuo messaggio</em></label>
-        <label class="field check"><input type="checkbox" name="privacy" required><span>Ho letto e accetto la <a href="https://www.scontrinosenzacassa.it/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a></span><em class="field-error">Serve il consenso per inviare il messaggio</em></label>
+        <label class="field check"><input type="checkbox" name="privacy" required><span>Ho letto l'<a href="https://www.scontrinosenzacassa.it/privacy-policy/" target="_blank" rel="noopener">informativa sulla privacy</a></span><em class="field-error">Conferma di aver letto l'informativa</em></label>
+        <p class="form-note">Useremo i tuoi dati solo per rispondere a questa richiesta. Titolare del trattamento: Sender S.r.l.</p>
         <div class="form-foot">
           <button type="submit" class="btn btn-ink">Invia messaggio</button>
           <p class="form-status" role="status" aria-live="polite"></p>
@@ -333,8 +347,10 @@
             <button type="button" class="btn btn-ghost more-btn" data-more="contatti" aria-expanded="false" aria-controls="contatti">Scrivici</button>
           </div>
           <footer class="foot r" data-at=".2">
-            <p><strong>Sender SRL</strong> · Via Erbosa 15 A/B, 52100 Arezzo (AR) · P.I. 02399210513</p>
-            <p>Assistenza <a href="tel:+3907441906322">0744 190 6322</a> · <a href="mailto:assistenza@scontrinosenzacassa.it">assistenza@scontrinosenzacassa.it</a></p>
+            <p><strong>Sender S.r.l.</strong> · Sede legale Via Erbosa 15/AB, 52100 Arezzo (AR)</p>
+            <p>P.IVA e C.F. 02399210513 · REA AR-<span class="todo" title="Da completare">da completare</span> · Capitale sociale € <span class="todo" title="Da completare">da completare</span> i.v.</p>
+            <p>PEC <a href="mailto:sendersrl@pec.it">sendersrl@pec.it</a> · <a href="mailto:info@scontrinosenzacassa.it">info@scontrinosenzacassa.it</a> · Assistenza <a href="tel:+3907441906322">0744 190 6322</a> · <a href="mailto:assistenza@scontrinosenzacassa.it">assistenza@scontrinosenzacassa.it</a></p>
+            <p>Billy Scontrino® è un marchio registrato · N. 302024000028237</p>
             <p><a href="https://www.scontrinosenzacassa.it/termini-e-condizioni/" target="_blank" rel="noopener">Termini e condizioni</a> · <a href="https://www.scontrinosenzacassa.it/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://www.scontrinosenzacassa.it/cookie-policy/" target="_blank" rel="noopener">Cookie policy</a></p>
             <div class="iso">
               <a href="https://www.scontrinosenzacassa.it/wp-content/uploads/Certificate-IT339913-SENDER-S.R.L-ISO27001.pdf" target="_blank" rel="noopener" title="Certificato ISO 27001 (PDF)"><img src="https://www.scontrinosenzacassa.it/wp-content/uploads/ISO_27001.png" width="250" height="90" alt="Certificazione ISO 27001 — Bureau Veritas" loading="lazy"></a>
